@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ビーフマニア レジ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2b1d18">
+<style>
+:root{--ink:#241a16;--sub:#6b5d55;--line:#d8cec6;--bg:#f3efeb;--card:#fff;--red:#a63a1e;--redbg:#fbeae4;--green:#1f6b47;--yel:#ffd84d;--head:#2b1d18}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{font-family:"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;font-size:16px;touch-action:manipulation;user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:48px;padding:6px 12px;cursor:pointer}
+button:active{background:#e9e1da}
+button:focus-visible,input:focus-visible{outline:3px solid #2468c9;outline-offset:1px}
+header{background:var(--head);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px;flex:none}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap}
+header button{background:transparent;color:#fff;border-color:#ffffff66;min-height:44px}
+header button:active{background:#ffffff33}
+body.prac header{background:#1d4f91}
+#prac{display:none;background:var(--yel);color:#241a16;font-weight:700;border-radius:8px;padding:4px 14px}
+body.prac #prac{display:block}
+#warn{display:none;background:#b3141a;color:#fff;font-weight:700;padding:10px 14px;flex:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,37%)}
+#menu{overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:14px;flex:1 0 auto}
+.grp{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.grp h2{font-size:14px;margin:0 0 3px;color:var(--sub);font-weight:700}
+.items{display:grid;gap:8px;flex:1;grid-auto-rows:minmax(62px,1fr)}
+.it{position:relative;text-align:left;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;line-height:1.25;font-weight:700;font-size:clamp(14px,1.35vw,18px)}
+.it span{font-weight:400;font-size:14px;color:var(--sub)}
+.it.on{border-color:var(--red);background:var(--redbg)}
+.it b{position:absolute;top:-7px;right:-5px;background:var(--red);color:#fff;border-radius:99px;min-width:28px;height:28px;line-height:28px;text-align:center;font-size:16px}
+.it.so{color:#8b8079;background:#e9e4df;text-decoration:line-through}
+#side{background:var(--card);border-left:1.5px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:10px 14px;gap:8px}
+#list{flex:1;min-height:0;overflow:auto}
+.li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.li .n{flex:1;min-width:0;line-height:1.3}.li .n small{display:block;color:var(--sub)}
+.li button{width:48px;padding:0;font-size:22px}
+.li .q{min-width:26px;text-align:center;font-weight:700;font-size:18px}
+.empty{color:var(--sub);text-align:center;padding:30px 0;line-height:1.8}
+.v{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.big{font-size:34px;font-weight:800;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel{background:var(--head);color:#fff;border-color:var(--head);font-weight:700}
+.sel:active{background:var(--head)}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;font-size:20px;min-height:58px;width:100%}
+.go:active{background:#842c15}
+.msg{color:#b3141a;font-weight:700;font-size:14px;min-height:20px;line-height:20px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-height:0}
+.pad button{font-size:22px;font-weight:700;min-height:42px;padding:0}
+.pad button.s{font-size:16px}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.done .c{font-size:60px;font-weight:800;color:var(--green);line-height:1.1}
+dialog{border:0;border-radius:16px;padding:0;width:min(900px,94vw);height:92vh;color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dl{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1.5px solid var(--line)}
+.dh h2{margin:0;font-size:20px;flex:1}
+.db{flex:1;overflow:auto;padding:12px 16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+table{border-collapse:collapse;width:100%}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.vo td{color:#8b8079;text-decoration:line-through}tr.vo td:last-child{text-decoration:none}
+input[type=number],input[type=text]{border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:4px 10px;width:100%;background:#fff;user-select:text}
+label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
+.note{color:var(--sub);font-size:14px;line-height:1.6}
+#turn{display:none}
+@media(orientation:portrait) and (max-width:820px){#turn{display:block;background:var(--yel);padding:8px 14px;font-weight:700}main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.items{grid-auto-rows:minmax(54px,auto)}}
+</style>
+</head>
+<body>
+<header><h1>ビーフマニア レジ</h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
+<main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
+<dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
+<script>
+'use strict';
+const VER='1.0';
+const BASE=[
+['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
+['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
+['set1','セット','ライスセット',300],['set2','セット','ライスサラダセット',500],
+['tk','スタンプ特典','特典（無料）',0],
+['t1','トッピング','チーズ1枚',100],['t2','トッピング','ポテサラ倍盛り',150],['tham','トッピング','追加ハンバーグ',600],['tst','トッピング','ステーキ50g',1200],
+['so1','追加ソース','オニオンソース',100],['so2','追加ソース','デミグラスソース',100],['so3','追加ソース','黄身ダレ',100],
+['d1','ドリンク','ジンジャーエール',400],['d2','ドリンク','コーラ',400],['d3','ドリンク','りんごジュース',400],['d4','ドリンク','瓶ビール（小）',600],['d5','ドリンク','ノンアルコール',500]
+].map(a=>({id:a[0],g:a[1],n:a[2],p:a[3],so:false}));
+const ROWS=[[['ハンバーグ',2],['ステーキ',2]],[['セット',2],['スタンプ特典',1]],[['トッピング',4]],[['追加ソース',3]],[['ドリンク',5]],[['その他',5]]];
+const $=i=>document.getElementById(i);
+const yen=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP')+'円';
+function H(t,p,...k){const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='inp')e.oninput=v;else if(v!=null&&v!==false)e.setAttribute(a,v===true?'':v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c)});return e}
+function get(k,d){try{const v=localStorage.getItem('bm1_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function put(k,v){try{const s=JSON.stringify(v);localStorage.setItem('bm1_'+k,s);return localStorage.getItem('bm1_'+k)===s}catch(e){return false}}
+function warn(t){$('warn').textContent=t||'';$('warn').style.display=t?'block':'none'}
+let menu=get('menu',null)||BASE.map(x=>({...x}));
+let prac=get('prac',false),cur=get('cur',null)||fresh(),view='order',pay='cash',recv=0,last=null,note='';
+function fresh(){return{q:{},half:false,ham:0}}
+// 朝5時までは前の日の売上にする
+function dayOf(d){const x=new Date(d.getTime()-5*3600e3);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+const today=()=>dayOf(new Date());
+const dk=d=>'day_'+d+(prac?'_p':'');
+const it=id=>menu.find(m=>m.id===id);
+function calc(){let sub=0;for(const id in cur.q){const m=it(id);if(m)sub+=m.p*cur.q[id]}
+ const total=cur.half?Math.floor(sub/2):Math.max(0,sub-cur.ham*100);return{sub,disc:sub-total,total}}
+const count=()=>Object.values(cur.q).reduce((a,b)=>a+b,0);
+function keep(){put('cur',cur)}
+function fix(){const mx=cur.q.tham||0;if(cur.ham>mx)cur.ham=mx;if(!count())cur=fresh()}
+function add(id,n){if(view==='done')return;if(view==='pay'){note='金額を変えるときは「戻る」を押してください';return drawSide()}
+ const m=it(id);if(n>0&&m.so){note='「'+m.n+'」は売り切れです';return drawSide()}
+ if(id==='tk'&&n>0&&cur.half){note='半額と特典は一緒に使えません';return drawSide()}
+ note='';cur.q[id]=(cur.q[id]||0)+n;if(cur.q[id]<=0)delete cur.q[id];fix();keep();draw()}
+function drawMenu(){const el=$('menu'),st=el.scrollTop;el.replaceChildren();
+ ROWS.forEach(r=>{const gs=r.map(([g,c])=>{const ms=menu.filter(m=>m.g===g);if(!ms.length)return null;
+  return H('div',{class:'grp',style:'flex-grow:'+c},H('h2',{},g),H('div',{class:'items',style:'grid-template-columns:repeat('+c+',minmax(0,1fr))'},ms.map(m=>{const q=cur.q[m.id];
+   return H('button',{class:'it'+(q?' on':'')+(m.so?' so':''),on:()=>add(m.id,1),'data-id':m.id},m.n,H('span',{},m.so?'売り切れ':yen(m.p)),q&&H('b',{},String(q)))})))}).filter(Boolean);
+  if(gs.length)el.append(H('div',{class:'row'},gs))});el.scrollTop=st}
+function toggleHalf(){if(!cur.half&&cur.q.tk){note='半額と特典は一緒に使えません。どちらかにしてください';return drawSide()}
+ cur.half=!cur.half;if(cur.half)cur.ham=0;note='';keep();draw()}
+function addHam(){const mx=cur.q.tham||0;if(cur.half)note='半額と殿堂入りは一緒に使えません';else if(!mx)note='「追加ハンバーグ」が入っていません';
+ else{cur.ham=cur.ham>=mx?0:cur.ham+1;note='';keep()}draw()}
+let clr=false;
+function drawSide(){const s=$('side'),c=calc(),ls=$('list')?$('list').scrollTop:0;s.replaceChildren();
+ if(view==='order'){
+  const ids=menu.filter(m=>cur.q[m.id]);
+  s.append(H('div',{id:'list'},ids.length?ids.map(m=>H('div',{class:'li'},H('div',{class:'n'},m.n,H('small',{},yen(m.p*cur.q[m.id]))),H('button',{on:()=>add(m.id,-1),'aria-label':m.n+'を減らす'},'−'),H('span',{class:'q'},String(cur.q[m.id])),H('button',{on:()=>add(m.id,1),'aria-label':m.n+'を増やす'},'＋'))):H('div',{class:'empty'},'紙の伝票を見ながら',H('br'),'左の商品を押してください')));
+  s.append(H('div',{class:'msg','aria-live':'polite'},note));
+  s.append(H('div',{class:'two'},H('button',{id:'half',class:cur.half?'sel':null,'aria-pressed':String(cur.half),on:()=>count()&&toggleHalf()},'優待券 半額'),H('button',{id:'ham',class:cur.ham?'sel':null,on:()=>count()&&addHam()},cur.ham?'殿堂入り −'+cur.ham*100+'円':'殿堂入り −100円')));
+  if(c.disc)s.append(H('div',{class:'v'},H('span',{},'小計 '+yen(c.sub)),H('span',{},'値引き −'+yen(c.disc))));
+  s.append(H('div',{class:'v'},H('span',{},'合計（税込）'),H('span',{class:'big',id:'total'},yen(c.total))));
+  s.append(H('button',{class:'go',id:'toPay',on:()=>{if(!count()){note='商品を選んでください';return drawSide()}note='';view='pay';pay='cash';recv=0;draw()}},'お会計へ'));
+  s.append(H('button',{on:()=>{if(!count())return;if(!clr){clr=true;setTimeout(()=>{clr=false;if(view==='order')drawSide()},3000);return drawSide()}clr=false;cur=fresh();note='';keep();draw()}},clr?'もう一度押すと全部消えます':'全部消す'));
+  $('list').scrollTop=ls;
+ }else if(view==='pay'){
+  const ch=recv-c.total;
+  s.append(H('div',{class:'v'},H('button',{id:'back',on:()=>{view='order';note='';draw()}},'← 戻る'),H('span',{class:'big',id:'total'},yen(c.total))));
+  s.append(H('div',{class:'two'},H('button',{id:'pc',class:pay==='cash'?'sel':null,on:()=>{pay='cash';recv=0;note='';drawSide()}},'現金'),H('button',{id:'pp',class:pay==='pp'?'sel':null,on:()=>{pay='pp';note='';drawSide()}},'PayPay')));
+  if(pay==='cash'){
+   s.append(H('div',{class:'v'},H('span',{},'お預かり'),H('b',{style:'font-size:26px',id:'recv'},yen(recv))));
+   const k=(l,f,x)=>H('button',{on:()=>{note='';f();drawSide()},class:x,'data-k':l},l);
+   s.append(H('div',{class:'pad'},k('ちょうど',()=>recv=c.total,'s'),k('+5千',()=>recv=Math.min(recv+5000,9999999),'s'),k('+1万',()=>recv=Math.min(recv+10000,9999999),'s'),
+    ['7','8','9','4','5','6','1','2','3'].map(n=>k(n,()=>recv=Math.min(recv*10+ +n,9999999))),k('消す',()=>recv=0,'s'),k('0',()=>recv=Math.min(recv*10,9999999)),k('00',()=>recv=Math.min(recv*100,9999999))));
+   s.append(H('div',{class:'v'},H('span',{},ch<0?'不足':'お釣り'),H('b',{style:'font-size:30px;color:'+(ch<0?'#b3141a':'var(--green)'),id:'chg'},yen(Math.abs(ch)))));
+  }else s.append(H('div',{class:'done'},H('div',{},'お客さんのスマホで'),H('div',{class:'big'},yen(c.total)),H('div',{style:'line-height:1.7'},'の「支払い完了」の画面を',H('br'),'確認してから押してください')));
+  s.append(H('div',{class:'msg','aria-live':'polite'},note));
+  s.append(H('button',{class:'go',id:'fin',on:finish},'会計を終わる'));
+ }else{
+  s.append(H('div',{class:'done'},H('div',{},last.pay==='cash'?'お釣り':'PayPayで受け取り'),H('div',{class:'c',id:'dchg'},yen(last.pay==='cash'?last.chg:last.total)),
+   last.pay==='cash'&&H('div',{},'合計 '+yen(last.total)+' ／ お預かり '+yen(last.recv)),H('div',{style:'margin-top:18px;font-size:20px;font-weight:700'},'会計番号 '+last.no),H('div',{class:'note'},'紙の伝票に、この番号を書いてください',last.half&&H('br'),last.half&&H('b',{style:'color:#b3141a;font-size:18px'},'優待券を受け取ってください'))));
+  s.append(H('button',{class:'go',id:'next',on:()=>{view='order';note='';draw()}},'次のお客さんへ'));
+ }}
+function finish(){if(view!=='pay')return;const c=calc();if(pay==='cash'&&recv<c.total){note='お預かりが足りません';return drawSide()}
+ const now=new Date(),key=dk(dayOf(now)),tx=get(key,[]);
+ const t={no:tx.length+1,t:now.toISOString(),items:menu.filter(m=>cur.q[m.id]).map(m=>[m.n,cur.q[m.id],m.p]),sub:c.sub,half:cur.half,ham:cur.ham,disc:c.disc,total:c.total,pay,recv:pay==='cash'?recv:c.total,chg:pay==='cash'?recv-c.total:0,vo:false};
+ tx.push(t);if(!put(key,tx)){warn('保存できませんでした。この会計は紙の伝票だけに残し、電卓に切り替えてください。');note='保存できませんでした';return drawSide()}
+ last=t;cur=fresh();keep();view='done';draw()}
+function draw(){document.body.classList.toggle('prac',prac);drawMenu();drawSide()}
+// ---- 集計
+function sum(tx){const o={n:0,total:0,cash:0,pp:0,sub:0,halfN:0,halfY:0,hamN:0,hamY:0,items:{}};tx.filter(t=>!t.vo).forEach(t=>{o.n++;o.total+=t.total;o.sub+=t.sub;o[t.pay]+=t.total;if(t.half){o.halfN++;o.halfY+=t.disc}if(t.ham){o.hamN+=t.ham;o.hamY+=t.disc}t.items.forEach(([n,q,p])=>{const i=o.items[n]||(o.items[n]=[0,0]);i[0]+=q;i[1]+=q*p})});return o}
+function days(){const s=new Set([today()]),re=prac?/^bm1_day_(\d{4}-\d\d-\d\d)_p$/:/^bm1_day_(\d{4}-\d\d-\d\d)$/;for(let i=0;i<localStorage.length;i++){const m=localStorage.key(i).match(re);if(m)s.add(m[1])}return[...s].sort().reverse()}
+const hm=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+function open(t){$('dT').textContent=t+(prac?'（練習）':'');if(!$('dlg').open)$('dlg').showModal()}
+$('dX').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>draw());
+function picker(d,f){const s=H('select',{style:'min-height:46px;font:inherit;padding:4px 10px;border-radius:8px','aria-label':'日付'},days().map(x=>H('option',{value:x,selected:x===d},x+(x===today()?'（今日）':''))));s.onchange=()=>f(s.value);return s}
+let armed=null;
+function hist(d){d=d||today();const tx=get(dk(d),[]),b=$('dB');open('会計の履歴');b.replaceChildren(picker(d,x=>{armed=null;hist(x)}),H('p',{class:'note'},'間違えた会計は「取り消す」を押し、正しく打ち直します。取り消した記録も残ります。'));
+ if(!tx.length)return b.append(H('p',{},'この日の会計はありません'));
+ b.append(H('table',{},H('tr',{},['番号','時刻','内容','支払い'].map(x=>H('th',{},x)),H('th',{class:'r'},'金額'),H('th',{},'')),tx.slice().reverse().map(t=>H('tr',{class:t.vo?'vo':null},H('td',{},String(t.no)),H('td',{},hm(t.t)),H('td',{},t.items.map(i=>i[0]+'×'+i[1]).join('、')+(t.half?'【半額】':'')+(t.ham?'【殿堂入り−'+t.ham*100+'円】':'')),H('td',{},t.pay==='cash'?'現金':'PayPay'),H('td',{class:'r'},yen(t.total)),
+  H('td',{},t.vo?'取り消し済み':H('button',{on:()=>{if(armed!==t.no){armed=t.no;return hist(d)}armed=null;const all=get(dk(d),[]);const x=all.find(y=>y.no===t.no);x.vo=true;x.voAt=new Date().toISOString();if(!put(dk(d),all))warn('保存できませんでした');hist(d)},style:armed===t.no?'background:#b3141a;color:#fff':null},armed===t.no?'本当に取り消す':'取り消す'))))))}
+$('bHist').onclick=()=>{armed=null;hist()};
+function csv(d){const q=v=>/[",\n]/.test(v=String(v))?'"'+v.replace(/"/g,'""')+'"':v,o=[['日付','番号','時刻','内容','小計','値引き','値引きの種類','合計','支払い','お預かり','お釣り','状態']];get(dk(d),[]).forEach(t=>o.push([d,t.no,hm(t.t),t.items.map(i=>i[0]+'×'+i[1]).join(' / '),t.sub,t.disc,t.half?'優待券半額':t.ham?'殿堂入り':'',t.total,t.pay==='cash'?'現金':'PayPay',t.recv,t.chg,t.vo?'取り消し':'']));return'\ufeff'+o.map(r=>r.map(q).join(',')).join('\r\n')}
+function closeDay(d){d=d||today();const o=sum(get(dk(d),[])),ck='close_'+d+(prac?'_p':''),cl=get(ck,{f:'',c:''}),b=$('dB');open('1日の締め');
+ const diff=H('b',{id:'diff',style:'font-size:20px'});const upd=()=>{if(cl.f===''||cl.c===''){diff.textContent='—';diff.style.color='';return}const x=cl.c-cl.f-o.cash;diff.textContent=x===0?'ぴったり':(x>0?'＋':'')+yen(x);diff.style.color=x?'#b3141a':'var(--green)'};
+ const inp=(k,l,id)=>[H('label',{for:id},l),H('input',{type:'number',inputmode:'numeric',id,value:cl[k],inp:e=>{const v=e.target.value;cl[k]=v===''?'':Math.max(0,parseInt(v,10)||0);put(ck,cl);upd()}})];
+ const L=(a,x,s)=>H('div',{class:'v',style:'padding:5px 0;'+(s||'')},H('span',{},a),H('b',{},x));
+ const items=Object.entries(o.items).sort((a,b)=>b[1][0]-a[1][0]);
+ b.replaceChildren(picker(d,closeDay),H('div',{class:'cols'},H('div',{},L('売上合計',yen(o.total),'font-size:24px'),L('現金',yen(o.cash)),L('PayPay',yen(o.pp)),L('会計の数',o.n+'件'),L('優待券（回収した枚数）',o.halfN+'枚 ／ −'+yen(o.halfY)),L('殿堂入り',o.hamN+'個 ／ −'+yen(o.hamY)),
+  H('h3',{},'現金が合うか確かめる'),inp('f','開店前のつり銭（円）','fl'),inp('c','閉店後に数えた現金（円）','ct'),H('div',{class:'v',style:'padding:10px 0'},H('span',{},'過不足'),diff)),
+  H('div',{},H('h3',{style:'margin-top:6px'},'商品ごとの数（値引き前）'),H('table',{},items.length?items.map(([n,x])=>H('tr',{},H('td',{},n),H('td',{class:'r'},x[0]+'個'),H('td',{class:'r'},yen(x[1])))):H('tr',{},H('td',{},'まだ会計がありません'))),
+  H('button',{style:'width:100%;margin-top:14px',id:'csv',on:()=>{const a=H('a',{href:URL.createObjectURL(new Blob([csv(d)],{type:'text/csv'})),download:'売上_'+d+(prac?'_練習':'')+'.csv'});document.body.append(a);a.click();a.remove()}},'売上をファイルに保存（CSV）'),H('p',{class:'note'},'記録はこのタブレットの中だけに残ります。毎日ファイルに保存し、締めの画面を写真に撮っておくと安心です。'))));upd()}
+$('bClose').onclick=()=>closeDay();
+let offOK=false;
+function setting(m){const b=$('dB');open('設定');const g=[...new Set(BASE.map(x=>x.g)),'その他'];
+ b.replaceChildren(H('h3',{style:'margin-top:0'},'練習'),H('button',{id:'pr',class:prac?'sel':null,on:()=>{if(count()||view==='pay')return setting('先に、今の注文を終わらせてください');prac=!prac;put('prac',prac);view='order';document.body.classList.toggle('prac',prac);setting(prac?'練習を始めました。画面の上が青い間は、売上に入りません':'本番に戻しました')}},prac?'練習を終わって本番に戻す':'練習を始める'),
+  H('div',{class:'msg','aria-live':'polite',id:'smsg'},m||''),
+  H('h3',{},'商品と値段'),H('p',{class:'note'},'値段を変えると、次の会計から変わります。終わった会計の金額は変わりません。'),
+  H('table',{},H('tr',{},H('th',{},'商品名'),H('th',{style:'width:130px'},'税込（円）'),H('th',{style:'width:140px'},'')),menu.map(x=>H('tr',{},H('td',{},H('input',{type:'text',value:x.n,'aria-label':'商品名',inp:e=>{const v=e.target.value.trim();if(v){x.n=v;put('menu',menu)}}})),H('td',{},H('input',{type:'number',inputmode:'numeric',value:x.p,'aria-label':x.n+'の値段',inp:e=>{const v=parseInt(e.target.value,10);if(v>=0){x.p=v;put('menu',menu)}}})),H('td',{},H('button',{style:'width:100%',class:x.so?'sel':null,on:e=>{x.so=!x.so;put('menu',menu);e.target.className=x.so?'sel':'';e.target.textContent=x.so?'売り切れ中':'売り切れにする'}},x.so?'売り切れ中':'売り切れにする'))))),
+  H('button',{style:'margin-top:10px',on:()=>{menu.push({id:'x'+Date.now(),g:'その他',n:'新しい商品',p:0,so:true});put('menu',menu);setting('一番下に足しました。名前と値段を入れて「売り切れ中」を押すと使えます')}},'商品を足す'),
+  H('p',{class:'note',id:'ver'},'バージョン '+VER+' ／ ネットなしの準備：'+(offOK?'できています':'まだです。ネットにつないで開き直してください')))}
+$('bSet').onclick=()=>setting();
+// ---- ネットなしで開くため
+async function chk(){try{const r=await navigator.serviceWorker.ready;offOK=!!r.active&&(await Promise.all(['index.html','sw.js'].map(f=>caches.match(f,{ignoreSearch:true})))).slice(0,1).every(Boolean)}catch(e){offOK=false}}
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(chk).catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+let wl=null;async function wake(){try{if(navigator.wakeLock&&!document.hidden)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',wake);document.addEventListener('click',()=>{if(!wl||wl.released)wake()});
+if(!put('test',Date.now()))warn('このブラウザでは記録を保存できません。シークレットモードを閉じて、普通のChromeで開いてください。');
+window.addEventListener('error',()=>warn('不具合が起きました。画面を開き直してください。直らなければ電卓に切り替えてください。'));
+fix();draw();
+</script>
+</body>
+</html>
