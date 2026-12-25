@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.4</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.5</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='1.4';
+const VER='1.5';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -139,8 +139,10 @@ function plate(id,n){const pl=cur.pl||(cur.pl=[]);let p=pl.find(a=>a.no===cur.pi
 // お皿に載っていない商品（ドリンクなど）の数
 const loose=(q,pl)=>{const o={...q};for(const p of pl||[])for(const[k,v]of[[p.id,1],...Object.entries(p.x)])o[k]=(o[k]||0)-v;return o};
 function sync(){const o=diff(),n=stock();if(n!=null)put('stock'+sfx(),{d:today(),n:n-used(o)});cur.sent={...cur.q};cur.ps=copy(cur.pl||[]);return o}
-function check(){const q=cur.q,x=(q.h1||0)+2*(q.h2||0)-(q.fo||0)-(q.fd||0),n=stock(),u=used(diff());
- if(x)return x>0?'ソースをあと'+x+'個選んでください':'無料ソースが'+(-x)+'個多いです';
+function check(){const n=stock(),u=used(diff());
+ // 無料ソースはお皿ごと：ハンバーグ1個なら1つ、2個以上なら2つ
+ for(const p of cur.pl||[]){const x=Math.min(plateN(p),2)-(p.x.fo||0)-(p.x.fd||0);
+  if(x)return '皿'+p.no+(x>0?'：ソースをあと'+x+'個選んでください':'：無料ソースが'+(-x)+'個多いです（追加ソースで入れてください）')}
  return n!=null&&u>0&&u>n?'ハンバーグが足りません（残り'+n+'個）':''}
 function sendOrder(){note=check();if(note)return drawSide();
  const now=cur.pl||[],old=cur.ps||[],key=p=>p&&JSON.stringify([p.id,Object.entries(p.x).sort()]);
