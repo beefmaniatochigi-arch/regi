@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.6</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.7</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='1.6';
+const VER='1.7';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -235,7 +235,7 @@ function receipt(t){const L=[];
  const add=(h,size,l,r,bold)=>L.push({h,size,l,r,bold}),line=()=>add(16),d=new Date(t.t);
  add(56,40,'ビーフマニア',null,true);if(prac)add(36,26,'【練習】',null,true);
  add(30,22,d.toLocaleDateString('ja-JP')+' '+hm(t.t));add(30,22,'会計番号 '+t.no+(t.seat?'　席'+t.seat:''));line();
- t.items.forEach(([n,q,p])=>{add(32,24,n,'');add(32,24,'　'+q+' × '+yen(p),yen(q*p))});line();
+ t.items.filter(([n])=>!n.startsWith('ソース ')).forEach(([n,q,p])=>{add(32,24,n,'');add(32,24,'　'+q+' × '+yen(p),yen(q*p))});line();
  if(t.disc){add(32,24,'小計',yen(t.sub));add(32,24,t.half?'半額':'殿堂入り',yen(-t.disc))}
  add(48,34,'合計（税込）',yen(t.total),true);
  if(t.pay==='cash'){add(32,24,'お預かり',yen(t.recv));add(32,24,'お釣り',yen(t.chg))}else add(32,24,'支払い','PayPay');
