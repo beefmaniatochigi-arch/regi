@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.7</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.8</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='1.7';
+const VER='1.8';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -157,7 +157,7 @@ function sendOrder(){note=check();if(note)return drawSide();
  const L=[],add=(h,size,l,r,bold)=>L.push({h,size,l,r,bold});
  add(70,52,'席 '+sel,null,true);add(34,24,hm(new Date().toISOString())+(prac?' 【練習】':''));add(16);
  for(const p of gone){add(48,32,'【取消】皿'+p.no,it(p.id).n,true);add(16)}
- for(const p of ch){add(56,38,'皿'+p.no+(old.some(a=>a.no===p.no)?'【変更】':''),null,true);add(40,28,it(p.id).n,'',true);
+ for(const p of ch){add(56,38,'皿'+p.no+(old.some(a=>a.no===p.no)?'【変更】':''),null,true);if(p.id!=='h1')add(40,28,it(p.id).n,'',true);
   if(plateN(p))add(48,34,'ハンバーグ '+plateN(p)+'個',null,true);
   for(const[id,q]of Object.entries(p.x))add(42,30,'・'+it(id).n,'×'+q);add(16)}
  for(const m of menu){const d=o[m.id];if(d)add(48,32,(d<0?'【取消】':'')+m.n,'×'+Math.abs(d),true)}
@@ -180,7 +180,7 @@ function add(id,n){if(view==='done')return;if(view==='pay'){note='金額を変�
  if((id==='fo'||id==='fd')&&(cur.pl||[]).some(p=>p.no===cur.pi&&p.auto))note='2個以上のお皿は2種類が自動で付きます。足りないときは「追加ソース」です';
  fix();keep();draw()}
 function drawMenu(){const el=$('menu'),st=el.scrollTop;el.replaceChildren();
- ROWS.forEach(r=>{const gs=r.map(([g,c])=>{const ms=menu.filter(m=>m.g===g);if(!ms.length)return null;
+ ROWS.forEach(r=>{const gs=r.map(([g,c])=>{const ms=menu.filter(m=>m.g===g&&m.id!=='h2');if(!ms.length)return null;
   return H('div',{class:'grp',style:'flex-grow:'+c},H('h2',{},g),H('div',{class:'items',style:'grid-template-columns:repeat('+c+',minmax(0,1fr))'},ms.map(m=>{const q=cur.q[m.id];
    return H('button',{class:'it'+(q?' on':'')+(m.so?' so':''),on:()=>add(m.id,1),'data-id':m.id},m.n,H('span',{},m.so?'売り切れ':yen(m.p)),q&&H('b',{},String(q)))})))}).filter(Boolean);
   if(gs.length)el.append(H('div',{class:'row'},gs))});el.scrollTop=st}
@@ -193,7 +193,7 @@ function drawSide(){const s=$('side'),c=calc(),ls=$('list')?$('list').scrollTop:
  if(view==='order'){
   const ids=menu.filter(m=>cur.q[m.id]);
   const plates=(cur.pl||[]).map(p=>H('button',{class:p.no===cur.pi?'sel':null,style:'display:block;width:100%;text-align:left;margin-bottom:4px;padding:6px 10px',on:()=>{cur.pi=p.no;keep();drawSide()}},
-   H('b',{},(p.no===cur.pi?'▶ ':'')+'皿'+p.no+'　'+it(p.id).n+(plateN(p)>patties(p)?'（計'+plateN(p)+'個）':'')),H('div',{},plateText(p)||'トッピングなし')));
+   H('b',{},(p.no===cur.pi?'▶ ':'')+'皿'+p.no+'　'+(p.id==='h1'?'ハンバーグ'+plateN(p)+'個':it(p.id).n+(plateN(p)>patties(p)?'（計'+plateN(p)+'個）':''))),H('div',{},plateText(p)||'トッピングなし')));
   s.append(H('div',{id:'list'},plates,ids.length?ids.map(m=>H('div',{class:'li'},H('div',{class:'n'},m.n,H('small',{},yen(m.p*cur.q[m.id]))),H('button',{on:()=>add(m.id,-1),'aria-label':m.n+'を減らす'},'−'),H('span',{class:'q'},String(cur.q[m.id])),H('button',{on:()=>add(m.id,1),'aria-label':m.n+'を増やす'},'＋'))):H('div',{class:'empty'},'紙の伝票を見ながら',H('br'),'左の商品を押してください')));
   s.append(H('div',{class:'msg','aria-live':'polite'},note));
   s.append(H('div',{class:'two'},H('button',{id:'half',class:cur.half?'sel':null,'aria-pressed':String(cur.half),on:()=>count()&&toggleHalf()},'優待券 半額'),H('button',{id:'ham',class:cur.ham?'sel':null,on:()=>count()&&addHam()},cur.ham?'殿堂入り −'+cur.ham*100+'円':'殿堂入り −100円')));
