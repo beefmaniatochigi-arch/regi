@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.9</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v2.0</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='1.9';
+const VER='2.0';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -183,7 +183,7 @@ function add(id,n){if(view==='done')return;if(view==='pay'){note='金額を変�
  if((id==='fo'||id==='fd')&&(cur.pl||[]).some(p=>p.no===cur.pi&&p.auto))note='2個以上のお皿は2種類が自動で付きます。足りないときは「追加ソース」です';
  fix();keep();draw()}
 function drawMenu(){const el=$('menu'),st=el.scrollTop;el.replaceChildren();
- ROWS.forEach(r=>{const gs=r.map(([g,c])=>{const ms=menu.filter(m=>m.g===g&&m.id!=='h2');if(!ms.length)return null;
+ ROWS.forEach(r=>{const gs=r.map(([g,c])=>{const ms=menu.filter(m=>(m.id==='tham'?'ハンバーグ':m.g)===g&&m.id!=='h2');if(!ms.length)return null;
   return H('div',{class:'grp',style:'flex-grow:'+c},H('h2',{},g),H('div',{class:'items',style:'grid-template-columns:repeat('+c+',minmax(0,1fr))'},ms.map(m=>{const q=cur.q[m.id];
    return H('button',{class:'it'+(q?' on':'')+(m.so?' so':''),on:()=>add(m.id,1),'data-id':m.id},m.n,H('span',{},m.so?'売り切れ':yen(m.p)),q&&H('b',{},String(q)))})))}).filter(Boolean);
   if(gs.length)el.append(H('div',{class:'row'},gs))});el.scrollTop=st}
