@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.8</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v1.9</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='1.8';
+const VER='1.9';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -154,14 +154,17 @@ function sendOrder(){note=check();if(note)return drawSide();
  const a=loose(cur.q,now),b=loose(cur.sent||{},old),o={};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){const d=(a[id]||0)-(b[id]||0);if(d)o[id]=d}
  if(!ch.length&&!gone.length&&!Object.keys(o).length){note='新しい注文はありません';return drawSide()}
+ const drink=Object.keys(o).some(id=>it(id).g==='ドリンク'&&o[id]>0);
+ if(drink&&!cur.dt){note='飲み物を先に出すか、一緒に出すか選んでください';return drawSide()}
  const L=[],add=(h,size,l,r,bold)=>L.push({h,size,l,r,bold});
  add(70,52,'席 '+sel,null,true);add(34,24,hm(new Date().toISOString())+(prac?' 【練習】':''));add(16);
  for(const p of gone){add(48,32,'【取消】皿'+p.no,it(p.id).n,true);add(16)}
  for(const p of ch){add(56,38,'皿'+p.no+(old.some(a=>a.no===p.no)?'【変更】':''),null,true);if(p.id!=='h1')add(40,28,it(p.id).n,'',true);
   if(plateN(p))add(48,34,'ハンバーグ '+plateN(p)+'個',null,true);
   for(const[id,q]of Object.entries(p.x))add(42,30,'・'+it(id).n,'×'+q);add(16)}
+ if(drink){add(16);add(56,38,cur.dt==='先'?'★飲み物は先に':'★飲み物は料理と一緒',null,true)}
  for(const m of menu){const d=o[m.id];if(d)add(48,32,(d<0?'【取消】':'')+m.n,'×'+Math.abs(d),true)}
- sync();keep();note='';draw();send(render(L))}
+ sync();delete cur.dt;keep();note='';draw();send(render(L))}
 function setStock(){open('ハンバーグの仕込み数');const i=H('input',{type:'number',inputmode:'numeric',min:0,value:stock()??'',style:'font-size:28px;width:140px'});
  $('dB').replaceChildren(H('p',{},'今ある個数を入れてください'),i,H('button',{class:'go',on:()=>{if(i.value==='')return;put('stock'+sfx(),{d:today(),n:+i.value});$('dlg').close();draw()}},'決定'))}
 function pick(n){if(view==='pay'){note='席を変えるときは「戻る」を押してください';return drawSide()}keep();sel=n;cur=seats[n]||fresh();view='order';note='';draw()}
@@ -199,6 +202,8 @@ function drawSide(){const s=$('side'),c=calc(),ls=$('list')?$('list').scrollTop:
   s.append(H('div',{class:'two'},H('button',{id:'half',class:cur.half?'sel':null,'aria-pressed':String(cur.half),on:()=>count()&&toggleHalf()},'優待券 半額'),H('button',{id:'ham',class:cur.ham?'sel':null,on:()=>count()&&addHam()},cur.ham?'殿堂入り −'+cur.ham*100+'円':'殿堂入り −100円')));
   if(c.disc)s.append(H('div',{class:'v'},H('span',{},'小計 '+yen(c.sub)),H('span',{},'値引き −'+yen(c.disc))));
   s.append(H('div',{class:'v'},H('span',{},'合計（税込）'),H('span',{class:'big',id:'total'},yen(c.total))));
+  if(Object.keys(cur.q).some(id=>it(id).g==='ドリンク'&&cur.q[id]>((cur.sent||{})[id]||0)))
+   s.append(H('div',{style:'display:flex;gap:6px'},[['先','飲み物を先に'],['一緒','料理と一緒に']].map(([v,l])=>H('button',{class:cur.dt===v?'sel':null,style:'flex:1;min-height:44px;font-weight:700',on:()=>{cur.dt=v;note='';keep();drawSide()}},(cur.dt===v?'✓ ':'')+l))));
   s.append(H('button',{class:'go',id:'send',on:sendOrder},'注文を送る（厨房へ印刷）'));
   const others=Object.keys(seats).filter(k=>+k!==sel&&any(seats[k]));
   if(others.length){const m=H('select',{style:'min-height:40px;font:inherit'},H('option',{value:''},'ほかの席をまとめて会計…'),others.map(k=>H('option',{value:k},'席'+k)));m.onchange=()=>merge(+m.value);s.append(m)}
