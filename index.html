@@ -75,14 +75,14 @@ label{display:block;margin:10px 0 4px}h3{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body>
-<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v2.3</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
+<header><h1>BMレジ <small style="font-size:13px;font-weight:400">v2.4</small></h1><div id="prac">練習中（売上に入りません）</div><button id="bHist">会計の履歴</button><button id="bClose">1日の締め</button><button id="bSet">設定</button></header>
 <div id="warn" role="alert"></div><div id="turn">画面を横向きにしてください</div>
 <div id="seats" style="display:flex;gap:4px;padding:4px 8px;flex:none"></div>
 <main><div id="menu"></div><section id="side" aria-label="会計"></section></main>
 <dialog id="dlg"><div class="dl"><div class="dh"><h2 id="dT"></h2><button id="dX">閉じる</button></div><div class="db" id="dB"></div></div></dialog>
 <script>
 'use strict';
-const VER='2.3';
+const VER='2.4';
 const BASE=[
 ['h1','ハンバーグ','ハンバーグ1個',900],['h2','ハンバーグ','ハンバーグ2個',1500],
 ['s100','ステーキ','ステーキ100g',2400],['s150','ステーキ','ステーキ150g',3500],
@@ -144,6 +144,26 @@ function autoSauce(){for(const p of cur.pl||[]){const over=(p.x.big||0)-(p.x.set
  const two=plateN(p)>=2;if(!two&&!p.auto)continue;
  for(const k of['fo','fd']){const d=(two?1:0)-(p.x[k]||0);if(d){cur.q[k]=(cur.q[k]||0)+d;if(cur.q[k]<=0)delete cur.q[k]}if(two)p.x[k]=1;else delete p.x[k]}
  p.auto=two}}
+// ---- 割り勘：選んだお皿だけ会計し、残りは cur.rest に置く
+function unsplit(){const r=cur.rest;if(!r)return;
+ for(const k of['q','sent'])for(const id in cur[k]||{}){const o=r[k]||(r[k]={});o[id]=(o[id]||0)+cur[k][id]}
+ for(const k of['pl','ps'])r[k]=[...(r[k]||[]),...(cur[k]||[])].sort((a,b)=>a.no-b.no);
+ r.ham=(r.ham||0)+cur.ham;cur=r;keep()}
+function openSplit(){if(Object.keys(diff()).length){note='先に「注文を送る」を押してください';return drawSide()}
+ const rows=[],row=(label,v)=>{const c=H('input',{type:'checkbox',style:'width:24px;height:24px;margin-right:8px'});rows.push({c,v});
+  return H('label',{style:'display:flex;align-items:center;padding:8px 0'},c,label)};
+ const list=(cur.pl||[]).map(p=>row('皿'+p.no+'　'+it(p.id).n+' '+plateText(p),{p}));
+ for(const[id,n]of Object.entries(loose(cur.q,cur.pl)))for(let i=0;i<n;i++)list.push(row(it(id).n,{id}));
+ open('今回払う分を選ぶ');
+ $('dB').replaceChildren(...list,H('button',{class:'go',on:()=>{const sel2=rows.filter(r=>r.c.checked).map(r=>r.v);
+  if(!sel2.length||sel2.length===rows.length)return;
+  const q={},add=(id,n)=>q[id]=(q[id]||0)+n,pl=[];
+  for(const v of sel2)if(v.p){pl.push(v.p);add(v.p.id,1);for(const id in v.p.x)add(id,v.p.x[id])}else add(v.id,1);
+  const left={...cur.q};for(const id in q){left[id]-=q[id];if(left[id]<=0)delete left[id]}
+  const ham=Math.min(cur.ham,q.tham||0),other=(cur.pl||[]).filter(p=>!pl.includes(p));
+  const rest={...cur,q:left,sent:{...left},pl:other,ps:copy(other),ham:cur.ham-ham};
+  cur={...cur,q,sent:{...q},pl,ps:copy(pl),ham,rest};keep();$('dlg').close();
+  note='';drawSide();$('toPay').click();if(view!=='pay')draw()}},'選んだ分を会計'))}
 function sync(){const o=diff(),n=stock();if(n!=null)put('stock'+sfx(),{d:today(),n:n-used(o)});cur.sent={...cur.q};cur.ps=copy(cur.pl||[]);return o}
 function check(){const n=stock(),u=used(diff());
  // 無料ソースはお皿ごと：ハンバーグ1個なら1つ、2個以上なら2つ
@@ -211,6 +231,7 @@ function drawSide(){const s=$('side'),c=calc(),ls=$('list')?$('list').scrollTop:
   s.append(H('button',{class:'go',id:'send',on:sendOrder},'注文を送る（厨房へ印刷）'));
   const others=Object.keys(seats).filter(k=>+k!==sel&&any(seats[k]));
   if(others.length){const m=H('select',{style:'min-height:40px;font:inherit'},H('option',{value:''},'ほかの席をまとめて会計…'),others.map(k=>H('option',{value:k},'席'+k)));m.onchange=()=>merge(+m.value);s.append(m)}
+  if((cur.pl||[]).length+Object.values(loose(cur.q,cur.pl)).reduce((a,b)=>a+b,0)>1)s.append(H('button',{style:'min-height:44px;font-weight:700',on:openSplit},'割り勘（お皿ごとに会計）'));
   s.append(H('button',{class:'go',id:'toPay',on:()=>{if(!count()){note='商品を選んでください';return drawSide()}note=check();if(note)return drawSide();note='';view='pay';pay='cash';recv=0;draw()}},'お会計へ'));
   s.append(H('button',{on:()=>{if(!count())return;if(!clr){clr=true;setTimeout(()=>{clr=false;if(view==='order')drawSide()},3000);return drawSide()}clr=false;cur=empty();note=any(cur)?'「注文を送る」で厨房に取消を出してください':'';keep();draw()}},clr?'もう一度押すと全部消えます':'全部消す'));
   $('list').scrollTop=ls;
@@ -237,7 +258,7 @@ function finish(){if(view!=='pay')return;const c=calc();if(pay==='cash'&&recv<c.
  const now=new Date(),key=dk(dayOf(now)),tx=get(key,[]);
  const t={seat:sel,no:tx.length+1,t:now.toISOString(),items:menu.filter(m=>cur.q[m.id]).map(m=>[m.n,cur.q[m.id],m.p]),sub:c.sub,half:cur.half,ham:cur.ham,disc:c.disc,total:c.total,pay,recv:pay==='cash'?recv:c.total,chg:pay==='cash'?recv-c.total:0,vo:false};
  tx.push(t);if(!put(key,tx)){warn('保存できませんでした。この会計は紙の伝票だけに残し、電卓に切り替えてください。');note='保存できませんでした';return drawSide()}
- sync();last=t;cur=fresh();keep();view='done';draw()}
+ sync();last=t;cur=cur.rest||fresh();keep();view='done';draw()}
 // ---- レシート印刷（RawBT）。58mm紙を中央に置くので、576ドットの真ん中384ドットに描く
 const PW=576,RX=96,RW=384;
 function receipt(t){const L=[];
@@ -265,7 +286,7 @@ function send(c){const w=PW/8,px=c.getContext('2d').getImageData(0,0,PW,c.height
  out.push(27,100,4,29,86,66,0);
  let bin='';for(const v of out)bin+=String.fromCharCode(v);
  location.href='rawbt:base64,'+btoa(bin)}
-function draw(){document.body.classList.toggle('prac',prac);drawSeats();drawMenu();drawSide()}
+function draw(){if(view==='order')unsplit();document.body.classList.toggle('prac',prac);drawSeats();drawMenu();drawSide()}
 // ---- 集計
 function sum(tx){const o={n:0,total:0,cash:0,pp:0,sub:0,halfN:0,halfY:0,hamN:0,hamY:0,items:{}};tx.filter(t=>!t.vo).forEach(t=>{o.n++;o.total+=t.total;o.sub+=t.sub;o[t.pay]+=t.total;if(t.half){o.halfN++;o.halfY+=t.disc}if(t.ham){o.hamN+=t.ham;o.hamY+=t.disc}t.items.forEach(([n,q,p])=>{const i=o.items[n]||(o.items[n]=[0,0]);i[0]+=q;i[1]+=q*p})});return o}
 function days(){const s=new Set([today()]),re=prac?/^bm1_day_(\d{4}-\d\d-\d\d)_p$/:/^bm1_day_(\d{4}-\d\d-\d\d)$/;for(let i=0;i<localStorage.length;i++){const m=localStorage.key(i).match(re);if(m)s.add(m[1])}return[...s].sort().reverse()}
